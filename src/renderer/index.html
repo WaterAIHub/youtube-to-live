@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' file: data:; style-src 'self'; script-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>YouTube to Live</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="app-bar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <span class="brand-play"></span>
+          <span class="brand-live-dot"></span>
+        </div>
+        <div>
+          <h1>YouTube to Live</h1>
+          <p id="statusLine">Ready</p>
+        </div>
+      </div>
+      <div class="status-pills">
+        <span class="pill" id="ffmpegPill">ffmpeg</span>
+        <span class="pill" id="oauthPill">OAuth</span>
+        <span class="pill" id="tokenPill">Token</span>
+      </div>
+    </header>
+
+    <main class="shell">
+      <section class="left-pane">
+        <div class="drop-zone" id="dropZone">
+          <div class="drop-icon" aria-hidden="true"></div>
+          <strong id="fileName">拖放影片到這裡</strong>
+          <span id="filePath">或使用下方按鈕選擇本機影片</span>
+        </div>
+
+        <div class="button-row">
+          <button id="selectVideoButton" type="button">選擇影片</button>
+        </div>
+
+        <fieldset id="oauthPanel">
+          <legend>YouTube 授權</legend>
+          <label>
+            OAuth JSON
+            <div class="inline-input">
+              <input id="clientSecretsPath" type="text" readonly placeholder="client_secret.json" />
+              <button id="selectClientSecretsButton" type="button">選擇</button>
+            </div>
+          </label>
+          <button id="authorizeButton" class="wide" type="button">Google 授權</button>
+        </fieldset>
+
+      </section>
+
+      <section class="center-pane">
+        <fieldset>
+          <legend>直播設定</legend>
+          <label class="title-control">
+            <span class="title-label-row">
+              <span>標題</span>
+              <span id="titleCount" class="character-count">22 / 100</span>
+            </span>
+            <input id="title" type="text" value="Local file live stream" aria-describedby="titleMessage" />
+            <span id="titleMessage" class="field-message" aria-live="polite">標題符合 YouTube 字數限制</span>
+          </label>
+          <div class="checks title-options">
+            <label><input id="autoTruncateTitle" type="checkbox" checked /> 自動截短至 100 字</label>
+          </div>
+          <label>
+            描述
+            <textarea id="description" rows="4"></textarea>
+          </label>
+          <div class="grid-two">
+            <label>
+              隱私
+              <select id="privacyStatus">
+                <option value="private">Private</option>
+                <option value="unlisted">Unlisted</option>
+                <option value="public" selected>Public</option>
+              </select>
+            </label>
+          </div>
+          <div class="checks">
+            <label><input id="completeOnFinish" type="checkbox" checked /> 結束時關閉直播</label>
+            <label><input id="selfDeclaredMadeForKids" type="checkbox" /> Made for Kids</label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>直播縮圖</legend>
+          <div class="thumbnail-zone" id="thumbnailDropZone">
+            <img id="thumbnailPreview" alt="直播縮圖預覽" hidden />
+            <div>
+              <strong id="thumbnailName">未選擇縮圖</strong>
+              <span id="thumbnailPath">選擇或拖放 JPG/PNG 圖片</span>
+            </div>
+          </div>
+          <div class="button-row">
+            <button id="selectThumbnailButton" type="button">上傳縮圖</button>
+            <button id="clearThumbnailButton" type="button" disabled>清除</button>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>編碼</legend>
+          <div class="grid-three">
+            <label>
+              FPS
+              <input id="fps" type="number" min="1" max="60" value="30" />
+            </label>
+            <label>
+              影像 bitrate
+              <input id="videoBitrate" type="text" value="4500k" />
+            </label>
+            <label>
+              音訊 bitrate
+              <input id="audioBitrate" type="text" value="128k" />
+            </label>
+          </div>
+          <div class="grid-three">
+            <label>
+              Preset
+              <select id="preset">
+                <option value="ultrafast">ultrafast</option>
+                <option value="veryfast" selected>veryfast</option>
+                <option value="faster">faster</option>
+                <option value="fast">fast</option>
+                <option value="medium">medium</option>
+              </select>
+            </label>
+            <label>
+              高度
+              <input id="height" type="number" min="120" max="2160" placeholder="原始" />
+            </label>
+            <label>
+              從此開始
+              <input id="startAt" type="text" placeholder="00:00:00" />
+            </label>
+          </div>
+          <div class="checks">
+            <label><input id="loop" type="checkbox" /> 循環播放</label>
+            <label><input id="copy" type="checkbox" /> 直接 copy codec</label>
+            <label><input id="ensureAudio" type="checkbox" checked /> 沒音軌時補靜音</label>
+          </div>
+        </fieldset>
+
+        <fieldset class="schedule-panel">
+          <legend>排程直播</legend>
+          <label>
+            開播時間
+            <input id="scheduledAt" type="datetime-local" />
+          </label>
+          <p class="field-hint">加入排程後，系統只會在這個時間建立 YouTube Live 並開始推流。</p>
+          <div class="button-row">
+            <button id="scheduleButton" class="primary" type="button">加入排程</button>
+          </div>
+        </fieldset>
+      </section>
+
+      <section class="right-pane">
+        <div class="runtime">
+          <h2>狀態</h2>
+          <p id="phase">Idle</p>
+          <div class="button-row">
+            <button id="openWatchButton" type="button" disabled>開啟直播頁</button>
+            <button id="stopButton" class="danger" type="button" disabled>停止目前直播</button>
+          </div>
+        </div>
+        <div class="runtime">
+          <h2>排程</h2>
+          <div id="schedulesList" class="schedule-list"></div>
+        </div>
+        <pre id="logs" aria-label="logs"></pre>
+      </section>
+    </main>
+
+    <script src="./renderer.js"></script>
+  </body>
+</html>
