@@ -1,0 +1,11 @@
+node_modules/
+dist/
+release/
+transfer-release/
+vendor/ffmpeg/
+.env
+*.log
+logs/
+client_secret*.json
+token*.json
+.DS_Store

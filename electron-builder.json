@@ -1,0 +1,26 @@
+{
+  "appId": "com.muddywater.youtube-to-live",
+  "productName": "YouTube to Live",
+  "asar": true,
+  "directories": {
+    "buildResources": "build",
+    "output": "release"
+  },
+  "files": [
+    "dist/**/*",
+    "package.json"
+  ],
+  "mac": {
+    "category": "public.app-category.video",
+    "icon": "build/icon.icns",
+    "identity": null,
+    "hardenedRuntime": false,
+    "target": [
+      "dmg",
+      "dir"
+    ]
+  },
+  "dmg": {
+    "artifactName": "${productName}-${version}-${arch}.${ext}"
+  }
+}
